@@ -1,0 +1,209 @@
+{
+  "document_info": {
+    "source_file": "./data/demo.pdf",
+    "basename": "demo",
+    "total_chunks": 18,
+    "extraction_mode": "page",
+    "created_at": "2025-08-15T17:52:08.125182"
+  },
+  "chunks": [
+    {
+      "id": "cfcad92763406678a5d9243ac588edbf",
+      "name": "demo_page_1",
+      "content": "三、标准接口\n一句话概括： 就是AutoSAR规定的C语言API\n特征：\n接口函数名是固定不变的，是AutoSAR规定好的。比如： Com_SendSignal() WaitEvent() 这类都是API函数名，可以有上层调用，但是一般是使\n用工具配置生成的，做上层应用的一般是不用关心其具体实现的\n位置： 第一张图中棕色的就是标准接口，说白了就是对函数API的调用。\n需要特殊说明一点的是：下图中两个红圈中的箭头，OS和COM是唯一的两个标准接口允许直接和RTE相连的。因为RTE的很多功能是需要基于这两\n个模块来实现的\n四、标准AutoSAR接口\n一句话概括：\n就是AutoSAR接口，不过名称是由AutoSAR官方规定不能修改\n特征：\n就是标准接口和AutoSAR接口的特征它都有一部分。首先是和AutoSAR接口一样，提供的是C/S、S/R接口；然后又和标准接口一样，函数名是\n不可变的。说白了就是官方规定好的C/S、S/R接口，咱们就当成是AutoSAR接口就行了，函数名字什么不用管它\n位置： RTE<>Services，就这么一个地方\nAutoSAR系列讲解（入门篇）4.1-BSW概述",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 1,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "fb8636212a6ec37bfbc22bae778d38e0",
+      "name": "demo_page_2",
+      "content": "一、什么是BSW\n中文翻译就是基础软件层（Basic\nSoftware）。这个基础软件层实质上就是将整个ECU分层封装起来，一直封装到OS。就好像是windows一样，可以在不同CPU、不同GPU、不同主\n板等的设备上运行一样。我们的ECU就像是电脑硬件，ECU上的主芯片就是cpu，AutoSAR\nOS在这里就可以看成是windows。这么比喻应该容易理解了吧，但是我们并不是很关心BSW中的OS，因为是可以由软件直接生成，我们这里最关心\n的是如何为我的OS提供必要的硬件和软件支持。而针对千奇百怪的ECU产品，需要设置不同的配置来满足OS和上层的需求，这件事就是BSW来做\n的。\n为了一层一层的将硬件剥离开，BSW设置了三层软件层，越往上层和硬件的关系越小。\n二、BSW的结构\n1、微控制器硬件抽象层（MCAL）",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 2,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "25fed03d9f15daf84ba3db36168816f1",
+      "name": "demo_page_3",
+      "content": "如果接触过Arm的童鞋，应该听过库的概念。简单说就是将芯片的寄存器操作都封装称API函数，方便用户调用。这里的硬件抽象层也是一样，是将\n芯片上的功能都封装称一个一个的API函数，供上层调用，而这些API函数是AutoSAR规定好的。针对不同的芯片，在这一层就可以做到对上层的接口\n完全一致。这样的好处就是，当配置好了之后，同一个操作可以兼容所有芯片。\n2、ECU抽象层\n微控制器硬件抽象层是对ECU上主芯片的抽象和封装，而ECU抽象层就是对整个ECU的封装。什么意思呢：ECU上不光有主芯片，还有其他的一些\n设备（比如外置存储，外置看门狗等），这一层就是对ECU上包括主芯片在内的所有设备的封装。当然，这些设备其实也是要通过主芯片控制的，比\n如外置看门狗，就需要和主芯片相连接，由主芯片的接口去配置它。因此，其底层还是需要MCAL的支持\n3、服务层",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 3,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "a98d78890e99bea9416b498ae4fda82c",
+      "name": "demo_page_4",
+      "content": "服务层里面就包含了我们的操作系统OS，同时是将下层的功能统一汇总到这里，将所有与硬件想关的功能都抽象成一个具体应用服务（比如通信，\n这里就将CAN、I2C和串口等一系列的通信统一抽象称COM通信，应用层可以无需知道该通信具体是走哪种通信方式）。相较于之前说的API，这里\n的说的服务可能不是很好理解，大家也可以看成是一种API，但是是封装更高级，与应用层密切相关的API。\n具体功能：（这里的具体流程将在后续详细讲解）\n诊断（Diagnostics）\n存储管理（NVRAM Management）\n看门狗管理（Watchdog Manager）\n通信（Communication）\n操作系统（OS）\n调度管理（Schedule Manager）\nECU状态管理（ECU state management）\n通信通道管理（Com Channel Management）\n四、复杂驱动\n复杂驱动算是个另类了，为啥另类呢，因为它不属于BSW三层结构中（不在五行中，跳出三界外）。它的作用相当于补充的作用，在BSW三层结构\n中没有定义的，但是实际中会用到的就可以写到这里。",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 4,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "a62241a6fd22e8ad74858d78a90155ac",
+      "name": "demo_page_5",
+      "content": "三、再将结构细分\n还是用图来说明，主要还是分为图中的几种功能：存储、通信、I/O和板载（就是ECU上的其他设备）。我这里用颜色区分了BSW的服务层、ECU抽\n象层等这些层。可以看出，基本上每种功能都是由竖向三层结构组成的（I/O除外），而横向来看就基本是每层包含的功能了。之后我将细说这里的每\n种功能，这里大家就先大致了解一下。这种图也比较重要，可以看作是目录一样的图，以后的内容基本就是讲解这张图的所有模块。在继续学习后，\n大家回过头来看这张图的时候，应该就能自己画出来了。\n\\\nAutoSAR系列讲解（入门篇）4.2-BSW的I/O功能",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 5,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "7d8219ed2052655e008e9c2f3c175c1f",
+      "name": "demo_page_6",
+      "content": "一、架构与术语解释\n这里主要是说I/O的功能，而其中会用到一些模块，下面途中我将用到的模块都高亮显示了，并且放大到了右边的途中展示其中的子模块（该子模块就\n是BSW中最小的单位了，如其中的ADC子模块）。这里要强调的一点是：I/O并非是我们经常说的GPIO，这里的I/O包括了DIO（数字输入输出，就等\n同于单片机上的GPIO）、ADC和PWM\n下面我将详细解释上图子模块的功能：\nI/O Signal Interface： 对输入数据的初步处理，比如输入消抖\nDriver for ext. ADC ASIC：\n外置ADC的驱动，比如当有外部ADC采样芯片的时候，通过SPI通信，将数据传入主芯片。这里就需要有对外部ADC处理的驱动模块\nDriver for ext. I/O ASIC： 同上，只不过这里是I/O\nSPI Handler：\nSPI处理驱动，将硬件中的SPI封装成API供上层调用（有的使用的是I2C，这里就不单独列出来了，大家把图中的SPI改成I2C就行了）\nADC PWM DIO：\nMCAL中的驱动，将硬件中的ADC、PWM、DIO分别封装成API供上层调用\nSPI ADC PWM DIO（Hardware）： 就是指芯片中的这些功能模块\n值得一提的是，I/OHwAb是需要手写代码的（当然也可以Matlab生成，这里的手写是指非AutoSAR的代码，需要我们自己添加），在DaVinci中可以\n申请一个SWC声明为IOHwAb，来作为一个c文件，在其中添加代码（说白了就是当成SWC使用）。\n二、举个例子\n比如：汽车车内温度传感器传入温度数据并被ECU处理的流程\n上图中：\nAdc_ReadGroup是MCAL对上层开放的API函数，Read到的是ADC采样值（比如12位精度最大就是4095）\nGet_SensorValue是一个服务函数，是写在了IoHwAb中的，Sensor\nSWC和IoHwAb是通过C/S相连的，Sensor\nSWC就可以通过 Rte_Call_Get_<port>_SensorValue 来调用整个函数。这个函数的主要作用就是通过ADC采样值计算出实际的传感器阻值（多少\n欧姆）\nSend_Temperature就是将Sensor SWC中的树传递给App SWC，在Sensor\nSWC中可以将欧姆值计算成实际的温度值。这样一来，最终App\nSWC拿到的就是实际的温度值了",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 6,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "e32000c9422bccce63748233903dc11f",
+      "name": "demo_page_7",
+      "content": "AutoSAR系列讲解（入门篇）4.3-BSW的Communication功能\n一、架构与术语解释\nBSW中以后每一节我都会放上一张模块图，所以就先上图：\n由于汽车上一般都使用CAN总线，图中的bus大家可以就当成CAN来看待，如果使用的是LIN或者其他的，也相应的换成其总线看待就行。后续在实\n践篇中将会有一节来做communication的实验，但是基础内容大家也都需要掌握理解才行，不然到了后来实验，可能大家都不知道博主在干啥（虽然\n我后续尽量讲的详细一点吧）。所以BSW中的这些章节可能较为苦涩难懂，但是希望大家能耐着性子先浏览一遍先，在脑子中有个大致的印象，后续\n实验课再回头来看，就会轻松不少\n模块详解：\nCOM：\n从应用层传下来数据首先就进入这里，应用层无需关心收发的数据是通过什么总线传输的，应用只需要将它传输给COM即可。这些收发的数据是\n由用户的DBC文件或者ARXML文件已经定义好了的（这些文件一般OEM整车厂在整车设计的时候就做出来了，里面有总线的网络拓扑图，每个\n传输的数据应该走什么总线都有定义，所以应用层是无需关心的，只需要优雅的将数据和COM交换即可）。同样，COM上传的数据也是很单纯\n的数据，里面没有这个数据是什么总线上传的这样无意义的信息，应用层关心的是这个数据的实际意义和数据大小。所以COM主要就起了一个信\n号接口和网关的作用\nPDU Router： PDU------Protocol Data\nUnit，协议数据单元。这个模块的功能就是将COM下发的信号数据分配到相应的协议总线上去；或者将不同的协议变成同一信号上传给COM。\nIPDU Mux： 用于解析一些特殊的协议，比如CAN\nFD或者用户自定义的一些协议。就是起了一个统一CAN\nID，不同信号Layout的作用\nCAN Tp：\n分包数据传输与错误检测，一般来说只有在诊断的时候才会使用\nCAN Interface：\n与硬件已经无关了，与硬件相关的是下面两个Driver做的工作，这个Interface主要可以配置收发队列；组帧(FlexRay)；管理时间触发总线的调度\n表(LIN,\nFlexRay)\nCAN Driver： 就是MCAL中对主芯片上CAN模块的驱动封装\nTrcv Driver：\nTrcv------Transceiver的缩写，就是收发器驱动的意思。如果是外置CAN收发器，这里就要用到Trcv\nDriver这个驱动，而非CAN Driver。\n感觉这么简单的罗列一下上面的术语，可能大家还是看不懂，下面就简单的发送和接收流程做一个解释（CAN这东西太庞大，这里一时也讲不完，就\n拿最简单的方式来说明一下）",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 7,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "e906ed0e5b900d68ef767bf55bcd4d65",
+      "name": "demo_page_8",
+      "content": "二、发送流程\n1. 应用层Send一个数据进COM\n2. COM写信号进PDU Buffer中\n3. PDU被PDU\nRouter立刻发送或按周期发送（每个PDU都有一个独立的ID），之后PDU\nRouter辨认总线种类，并把PDU发向不同的下级模块\n4. Interface根据不同的通道，把报文写入不同的队列\n5. Driver根据报文的优先级立刻发送报文\n三、接收流程",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 8,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "df0a447d2df625d5f9828d7f61b2d15f",
+      "name": "demo_page_9",
+      "content": "中断或者循环接收（这里假设为中断）：\n1. 硬件接收报文\n2. 由Driver发出Rx中断（函数），之后通过RxIndication，数据被传递到Interface\n3. 传递到PDU Router\n4. 传递到COM（如果SWCs使用Data\nReceptionTrigger，就通知RTE；否则暂存到Buffer中）\n5. 信号被RTE读取，然后应用层读取\nAutoSAR系列讲解（入门篇）4.4-BSW的Memory功能\n一、架构与术语解释\n总所周知，用户能用的ROM存储方式现在一般有两种：EEPROM和FLASH仿EEPROM；而存储可以是片内的，也可以是片外的。\n因此，一般就有2*2=4种ROM存储方式：\n1. 主芯片片内FLASH仿EEPROM\n2. 主芯片片内EEPROM（前提是该芯片内有的话，很多低端一点的芯片都不带片内EEP）\n3. 板载片外FLASH仿EEPROM\n4. 板载片外EEPROM\n注：EEPROM 和 FLASH\n都是ROM一种，相同大小容量下Flash相对便宜一些，但是只能按块擦写，不能按位擦写。想要让Flash做到按位擦写，就需要先将Flash原来的数据\n备份一份，再修改其中想要修改的位，再按块擦除，最后将改写好的数据再烧录回原块中。这个过程需要软件的处理，所以称为FLASH仿EEPROM\n特别注意：\n图中的模块，大家一定要对照下面的解释仔细理解以下，弄清楚到底是怎么一回事，千万不能再这里走马观花或者昏昏欲睡。即使看不太懂，也一定\n要坚持自己看完，等以后慢慢就会理解了。因为不需要真的去弄懂其代码是怎么实现的（直接DaVinci配置就好了），所以这些模块我们也只介绍功\n能和工作流程。大家掌握到能弄懂DaVinci怎么配就行，当然这些内容在实践篇中再讲了\n术语解释：\nNVRAM Manager:\n简称NVM，是应用层访问非易失性数据的唯一接口，提供非易失数据的管理服务。这里是统一按块编写的，不关心是哪种存储类型；写完后有回\n调函数通知Memory\nAbstraction，然后再通知NVM",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 9,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "ef54becd4f069f1c1d6ad5182a76d6d4",
+      "name": "demo_page_10",
+      "content": "Memory Abstraction Interface:\n主要作用是将需要读写的信息解耦，分别分派给EEPROM或FLASH\nEEPROM Abstraction:\nEEPROM的抽象层，主要作用就是进一步封装片外或片内EEPROM驱动，给上层提供统一的API接口\nFlash EEPROM Emulation: 同上，此为Flash\nExternal E² Drv:\nECU抽象层中片外EEPROM的驱动，下面是SPI的驱动，由于片外的EEPROM要通过SPI通信才能访问。因此，片外EEPROM的驱动要放到\nECU抽象层中。\nExt Fls Drv: 同上，此为Flash\nSPI Handler Drv: MCAL中对片上SPI的驱动\nEEPROM Drv: MCAL中对片上EEPROM的驱动\nFlash Drv: MCAL中对片上FLASH的驱动\nSPI EEPROM FLASH: 片内的SPI、EEPROM和FLASH功能模块\nExternal E² Memory:\n片外EEPROM，就是板载的EEPROM，需要通过SPI访问\nExternal flash Memory:\n片外Flash，就是板载的Flash，需要通过SPI访问\n二、片内存储\n片内其实没什么好说的，比较简单。图中的两种颜色的箭头分别代表了从EEP和FLASH存储数据的流向，最终到达主芯片上的EEPROM和FLASH。\n它们不经过片外驱动、SPI和片外设备。\n三、片外存储\n用过片外存储的童鞋应该相对了解一些，大部分都是用的SPI通信，加上一些其他的控制命令，如果是我们直接手写，就需要查阅存储芯片的手册，\n然后配置SPI，再将定义好的命令通过SPI发送进去。而AutoSAR其实也是一样的，只不过是将这么些流程封装成了模块，使得这个流程看起来更加清\n楚了。大家可以看看下图中的流程，对比一下片内的流程。",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 10,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "e75f4d16117284cfa16dd619af6be069",
+      "name": "demo_page_11",
+      "content": "\\\nAutoSAR系列讲解（入门篇）4.5-BSW的Mode Management功\n能\n一、架构与术语解释\nMode\nManagement：模式管理，可以理解为对状态的管理（比如ECU的上电、下电和休眠；CAN通讯的开启和关闭都是状态）。主要管理的对象有ECU、\nBSW和COM（通信中又可以细分很多）。由于服务层很多概念不用分的很明确，因此我没有将其分开画出来，大家知道是用了系统服务和通信服务\n就行了，不必纠结比如ComM到底是属于哪个服务的（虽然其是系统服务的）。模式管理其实很复杂，大家可以在后续的实验课中感受一下，这里还\n是先做简单说明",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 11,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "6e1bd2907af22feb0076a3fc0f93c9ea",
+      "name": "demo_page_12",
+      "content": "ECU State Manager(EcuM):\nECU状态机，主要作用是管理的是ECU的上下电功能（还包括休眠、重启等）。官方手册给出了具体有以下四个功能：\n1. 单片机初始化时，初始化OS所需的BSW模块\n2. 为单片机的休眠（Sleep）模式和唤醒（wake up）模式做准备\n3. 执行关机命令和重启命令\n4. 通过唤醒验证协议验证已发生的唤醒\nBasic Software Mode Manager(BswM):\n主要作用是定义一系列规则。一旦满足规则，就执行相应的动作。主要有Communication\nControl、Ecu State Handing和Module\nInitialization，而这些都是软件自动生成的。如果要自己添加规则，可以在Miscellaneous中添加（一般自动生成就好）\nCommunication Manager(ComM): 主要功能是管理通信的启用和关闭\nNetwork Management(Nm If, Bus NM):\n主要功能是保持总线唤醒和协调总线关闭\nBus State Manager(Bus SM): 切换Bus的状态，比如CAN\nSM是切换该CAN的启动和关闭（注意把CAN和COM区分开，COM更高一层，COM不光包含CAN）\n其他模块：\n在COM章节中已经讲过了，不熟悉的可以回头看看",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 12,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "bcb14763185c3c853f2117b89ec51216",
+      "name": "demo_page_13",
+      "content": "AutoSAR系列讲解（入门篇）4.6-BSW的Watchdog功能\n一、架构与术语解释\n前面都挺难的吧？实践出真知，后面实践篇的时候，大家应该就能明白了。这一节就来讲个简单的功能------看门狗。看门狗想必大家应该都再熟悉不\n过了吧，主要就下面三层结构，简单明了，这节确实没太多说的，大家看看图就行\nWdgM: 为应用层提供安全相关的服务\nWdgIf: 看门狗接口，主要功能是触发硬件看门狗\nWdg Drv: Mcal中看门狗的驱动\nAutoSAR系列讲解（入门篇）4.7-BSW的Diagnostics功能\n一、架构与术语解释\n首先简单介绍以下诊断（Diagnostics），由于百度百科中就有很好的解释，这里直接引用一下：\n汽车诊断技术是凭借仪器设备对汽车进行性能测试和故障检查的方法和手段，它能够测试出汽车各项工作性能指标，并可在汽车或总成不解体的\n情况下发现故障及其产生的原因。主要用于汽车保养前的诊断和汽车维修后的质量检验。车辆监理部门也用来对车辆进行定期监督检验。\n但是上文中讲的是诊断是做什么的，但是我们应该要了解诊断是如何实现的。\n1. ECU故障发生了，那么在事后我们去维修的时候，维修师傅如何知道是什么出问题了呢？那么就需要将发生的故障记录下来，所以就要将故障的\n内容记录到EEP或者Flash中，所以下图中将会用到NVRAM Manager及其更底层的模块（由于之前介绍过，这里省略掉了）\n2. 维修师傅是不可能直接读取EEP或者Flash中的内容的，因此还是需要用到CAN传输数据到维修师傅的诊断设备上的，因此这里就有了\ncommunication的一些模块。但是这些信息并非是应用层直接下发，所以这里用的是DCM而非COM\n3. 故障发生的时候，肯定是需要做出应急反应的，所以就还需要对故障做处理的功能",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 13,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "8be54695554d80ce4dba01f6169e1adb",
+      "name": "demo_page_14",
+      "content": "FIM: Function Inhibition\nManager，功能禁止管理。也就是当一些error出现的时候，禁止一些功能。比如当检测到控制器过电流的时候，关闭MOS或IGBT，防止炸管。\n就是说有一部分SWC是需要使能条件的，这些条件取决于故障内容（就是来源于下面的DEM中），而FIM负责根据故障内容关闭一些SWC或执\n行一些SWC\nDEM: Diagnostic Event\nManager，诊断事件管理。就是用来记录和存储诊断事件的，下面连接NVRAM\nManager，就是将这些诊断事件记录到EEP或者Flash中\nDCM: Diagnostic Communication\nManager，诊断通信管理。实现诊断通信协议，我们通常说的UDS协议（即ISO14229，是Unified\nDiagnostic\nServices，统一诊断服务，是诊断服务的规范化标准，比如读取故障码应该向ecu发什么指令，读数据流又是发什么指令），就是在这里配置的\n其他模块：\n前面介绍过了，不再赘述，不清楚的还是再回头熟悉一遍：存储、通信\n二、工作流程",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 14,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "a2dc10eca87ed431d4ab35b2894cdf15",
+      "name": "demo_page_15",
+      "content": "1. 绿色箭头：就是对故障做出快速响应的功能。这里首先由应用层传输数据到DEM，DEM判断出是哪个故障，之后发送给FIM；FIM立即做出判\n断，通过回调函数通知SWC或者轮询的方式禁止SWC\n2. 黄色箭头：就是将故障记录的功能。接上面故障由应用层传输数据到DEM，DEM一边是发送给FIM，另一边是发送给NVRAM Manager，然后将\n故障记录到EEP或者Flash中，方便以后维修诊断\nAutoSAR系列讲解（入门篇）4.8-BSW的OS功能\n一、OS架构和术语解释",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 15,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "6db2352ed533694f1db4ecc430184b9d",
+      "name": "demo_page_16",
+      "content": "OS：\n操作系统。就仅仅位于系统服务层，由于OS是需要直接操作硬件的一些功能的，所以系统服务层才会贯穿三层结构至达硬件。AutoSAR OS是基\n于OSEK OS开发出来的，OSEK也是早期ECU上的OS标准了，现在也有一些厂商在使用。OS其实还有很多内容，其具体的实现机制和细节我们\n放到实践篇里面再讲，这里主要还是讲解和BSW有关的内容\n二、OS的可扩展性\nAutoSAR OS可以分为四个等级：SC1、SC2、SC3、SC4 （SC：Scalability\nClasses，可伸缩的类型），下面列出一张表来看看具体区别\n支持多核\n内存保护\n时间保护\n调度表\nOSEK OS\nSC1\nSC2\nSC3\nSC4\n支持\n不支持\n不支持\n支持\n支持\n支持\n不支持\n支持\n支持\n支持\n支持\n支持\n不支持\n支持\n支持\n支持\n支持\n支持\n支持\n支持\n其实很容易看出来，就安全性来讲，SC4 > SC3 ~= SC2 > SC1\nSC1： 包含标准OSEK\nOS标准，除此之外还定义了标准的计数器接口和轮询式的调度\\表\nSC2： SC2= SC1 + 时间保护。\n也就是说，当一个任务执行时间过长，它会被停止；SC2同时还定义了时间监控。防止因为一个任务时间过长而影响其他任务的实时性\nSC3： SC3 = SC1 + 内存保护。\n针对未经授权访问安全相关软件组件的内存区域的防护\nSC4： SC4 = SC1 + 时间保护 + 内存保护 = SC2 | SC3\nAutoSAR系列讲解（入门篇）4.9-BSW小结\n首先，要恭喜各位，最为枯燥难懂的一章你已经看完了。也许现在你还是一头雾水，但是相信大部分人都差不多，不必着急，因为AutoSAR单纯看理\n论最终也就只能看到这个程度了。所以看不太懂的小伙伴在这里先给自己一个定位：\n1. 我已经认认真真的看完了前面的内容，并且基本掌握了BSW中每个模块是干嘛的，在脑海中已经能将每个功能需要哪些模块大致给画出来了。那\n么掌握到这种程度就可以继续往下看，之后就可以进入下一章了，关于BSW更加细节的东西就要在实践篇中继续深入了\n2. 我基本上了解了BSW是做什么的，并且对其中的一部分模块有一定了解了，但是要画出每个功能的构成还有点难度。那么这种情况我建议你再回\n头看看，一定要认真掌握I/O、Memory和Communication章节的内容再进入之后的学习\n3. 如果还不太了解BSW是做什么的。建议再将本章从头看过，切忌走马观花的看，一定要尽量使自己理解每个功能和其对应模块是做啥的\n一、关于功能\n功能和模块并非是一对一的，很多同学会一开始误解的认为一个功能就只拥有自己的那些模块，可实际上是，一个功能可能还会调用很多看似不属于\n自己的模块。比如CAN\nDriver，在Communication和Diagnostic中都有用到，因为它们都需要通信的功能。只不过Communication是ECU之间的通信，Diagnostic是ECU和诊\n断仪之间的通信。所以模块是模块，功能是功能，要区分开。就好像我们人体有功能，也有很多部件。我们的部件有手，脚，大脑等等。我们要实现\n两个功能，比如打篮球和敲代码：其实都会用到一些共同的部件（比如手，脑），但是也有一些不会都用到（比如脚）。所以模块就那么些，要实现\n一个功能可能会用到一些横向的模块，而并非绝对的竖向。所以一开始的这张图，大家就应该要理解虚线中其实只是该功能的主要模块，而非全部模\n块，要看每个功能有哪些模块，就要回头查看每个功能的章节了。",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 16,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "8133f0e25dc3d8f06a1928caafecd395",
+      "name": "demo_page_17",
+      "content": "二、关于实际工程\n相信下面这张图大家在之前已经看过了，但是这是为了大家方便理解。实际的工程还有些不太相同，这里我们来做具体的对比\n由于工程结构是自己定义的，博主是用了一个很有经验的工程师的现成工程，应该比较有参考意义。",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 17,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    },
+    {
+      "id": "e661af56ba94cf8dc42e6911d5ba10c4",
+      "name": "demo_page_18",
+      "content": "下面都是重点，请对照上图理解：\n这里首先需要给大家说明一点，DaVinci配置工具配置出的AutoSAR架构主要分为两部分，一是源代码，二是配置代码。上图中由于无法一一映射，\n所以图中没有画映射箭头\n源代码： 主要是每个模块的具体功能实现（比如是用CAN还是CAN\nFD），里面定义了我们配置了或者没有配置的所有功能，源代码是固定不变的。那么这就要问了，源码固定不变，那我们还配置啥，岂不是都一\n模一样了？其实，在源码中，基本每个具体功能都有很多的 #ifdef #end 这样的语句，我们只需要 #define 这些定义，就可以使能该具体的功\n能，反之失能\n配置代码：\n配置代码中主要就是 #define ，我们在DaVinci中某个功能的使能框中打一个勾或者配置了某一项，配置代码中就 #define 一个定义。配置\nDaVinci最终只生成配置代码，这些代码里就基本是 #define ，控制着源代码中哪些函数可以使用，哪些不能使用。同时，DaVinci中配置了一些\n数据，比如Can波特率，在配置代码中也是类似 #define CanBaudRate XXXX 这样的定义，最终的实现还是在源代码中\n1. 上图左边是我们之前的那个工程结构，右边是按照Vector的结构配置的实际项目中的工程结构。其实讲道理，左边的结构更加贴近AutoSAR本来\n的结构。但是由于代码生成的一些关系，最终我们还是得按Vector的来。图中的 ...... 是代表这里还有一些同类文件，由于太多了，图中省略掉\n2. 真实的工程主要分为两大块：AppL和BSW。AppL中存放的就是我们的配置代码和我们的手写代码；而BSW中就是我们的源代码\n3. BSW中又为了Bsw和Mcal两个部分（注意在这里区分BSW和Bsw），由于DaVinci中的Mcal配置是由非Vector的第三方工具EB配置生成的。因此\n工程中也是将Mcal和非Mcal源代码分开了。在Bsw中就主要是像BswM、COM、CAN\nIf、NvM这些模块的配置，在Mcal中就主要是Adc Drv、Dio Drv和Mcu\nDrv等这些底层驱动模块（也有一部分是在DaVinci中配置的，比如Can Drv）\n4. AppL中分为GenData和Source两部分，GenData就是存放配置代码的地方（下面马上会讲到），而Source中就是存放我们手写代码的地方（或\n者Simulink生成代码，这里DaVinci会生成一个初始的框架，里面也有runnable函数名，但是函数里都是空的，需要手动添加）。只有这一部分是\n用户可以手动修改的，其他部分都不允许手动修改\n5. GenData是配置生成的，同样不允许手动修改；要改动的话，就要进配置工具中配置再重新生成。GenData中inc、mak和src就是Mcal的配置代\n码和其头文件（mak是存放makefile文件的，用于手动编译）；Components主要存放Source里面的那些.c文件的头文件，由于不可以手动修改，\n因此放在了GenData中；剩下的那些.c和.h文件就是Bsw中除去Mcal的其他配置文件了\nAutoSAR系列讲解（入门篇）5.1-方法论概述\n一、一些必要的概念\n1、供应链上的称呼",
+      "metadata": {
+        "source": "./data/demo.pdf",
+        "page": 18,
+        "extraction_mode": "page",
+        "total_pages": 18
+      }
+    }
+  ]
+}
